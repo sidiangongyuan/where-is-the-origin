@@ -1,8 +1,8 @@
 # Where Is the Origin? Compressed Write-Time KV Caches Break the Gauge Invariance of Relative Camera Encodings
 
-Kang Yang, Yance Fang, Deying Li, Yongcai Wang
+Kang Yang, Yance Fang, Tianci Bu, Deying Li, Yongcai Wang
 
-School of Information, Renmin University of China · Hebei Key Laboratory of Real-virtual Integrated Autonomous Systems
+School of Information, Renmin University of China · The Hong Kong University of Science and Technology · Hebei Key Laboratory of Real-virtual Integrated Autonomous Systems
 
 **[Project page](https://sidiangongyuan.github.io/where-is-the-origin/)** · [Explainer video, 5 min](https://sidiangongyuan.github.io/where-is-the-origin/#video)
 
@@ -30,7 +30,7 @@ It holds the project page, a static site without a build step. To view it offlin
 ```bibtex
 @misc{yang2026origin,
   title  = {Where Is the Origin? Compressed Write-Time KV Caches Break the Gauge Invariance of Relative Camera Encodings},
-  author = {Kang Yang and Yance Fang and Deying Li and Yongcai Wang},
+  author = {Kang Yang and Yance Fang and Tianci Bu and Deying Li and Yongcai Wang},
   year   = {2026}
 }
 ```
