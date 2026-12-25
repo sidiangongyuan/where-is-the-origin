@@ -51,13 +51,16 @@ let whole = false;
 const fetched = path => fetch(path).then(r => r.blob()).then(b => URL.createObjectURL(b)).catch(() => path);
 if (location.protocol.startsWith('http')) fetch('assets/media/card.jpg', {headers: {Range: 'bytes=0-0'}}).then(r => { whole = r.status === 200; if (whole) Reel.all.forEach(q => { if (q.video.src) q.replace(); }); }).catch(() => {});
 
-/* A video that loads when it comes near, plays while it is on screen, and calls paint for every new frame */
+/* A video that loads when it comes near, plays while it is on screen, and calls paint for every new frame.
+   A picture of its first frame stands in until it has arrived */
 class Reel {
   constructor(host, file, paint, rest = .6) {
     this.host = host; this.file = file; this.paint = paint; this.wanted = true; this.alone = false; this.seen = false; this.stale = true; this.until = 0;
     const v = this.video = document.createElement('video');
     v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto'; v.setAttribute('playsinline', '');
-    v.addEventListener('loadeddata', () => { this.stale = true; });
+    v.addEventListener('loadeddata', () => { this.first = null; this.stale = true; });
+    const first = this.first = Object.assign(new Image(), {currentTime: 0, fetchPriority: 'high'});
+    first.onload = () => { first.videoWidth = first.naturalWidth; first.videoHeight = first.naturalHeight; this.stale = true; };
     v.addEventListener('seeked', () => { this.stale = true; });
     if (Reel.still) v.addEventListener('loadedmetadata', () => { if (Reel.still) v.currentTime = v.duration * rest; }, {once: true});
     this.frames = 'requestVideoFrameCallback' in v;
@@ -65,7 +68,7 @@ class Reel {
     Reel.all.push(this); Reel.near.observe(host); Reel.on.observe(host); (host.reels ||= []).push(this);
     repaint.add(() => { this.stale = true; }); addEventListener('resize', () => { this.stale = true; });
   }
-  load() { if (this.video.src || this.asked) return; if (whole) this.replace(); else this.video.src = 'assets/media/' + this.file; }
+  load() { if (this.video.src || this.asked) return; this.first.src = 'assets/media/' + this.file.replace('.mp4', '.jpg'); if (whole) this.replace(); else this.video.src = 'assets/media/' + this.file; }
   replace() { this.asked = true; fetched('assets/media/' + this.file).then(src => { this.video.src = src; this.sync(); }); }
   show(on) {
     this.seen = on; if (on) this.load();
@@ -77,7 +80,8 @@ class Reel {
   busy(ms) { this.until = Math.max(this.until, performance.now() + ms); }
   tick(now) {
     if (!this.seen) { this.running = false; return; }
-    if (this.video.readyState >= 2 && (this.stale || now < this.until || (!this.frames && !this.video.paused))) { this.stale = false; this.paint(this.video, now); }
+    const ready = this.video.readyState >= 2, picture = ready ? this.video : this.first;
+    if (picture?.videoWidth && (this.stale || now < this.until || (ready && !this.frames && !this.video.paused))) { this.stale = false; this.paint(picture, now); }
     requestAnimationFrame(t => this.tick(t));
   }
 }
