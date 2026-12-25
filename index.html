@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Compression makes the world origin matter to camera-controlled video world models. Applying the camera pose at read time removes or delays the failure, without training.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; connect-src 'self'; img-src 'self' file: data:; media-src 'self' file: blob:; script-src 'self' file: 'unsafe-inline'; style-src 'self' file: 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+  <title>Where Is the Origin? Compressed Write-Time KV Caches Break the Gauge Invariance of Relative Camera Encodings</title>
+  <link rel="canonical" href="https://sidiangongyuan.github.io/where-is-the-origin/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://sidiangongyuan.github.io/where-is-the-origin/">
+  <meta property="og:title" content="Where Is the Origin?">
+  <meta property="og:description" content="Move the world origin by 25 m, and a compressed video world model falls apart. Apply the camera pose at read time, and the world holds.">
+  <meta property="og:image" content="https://sidiangongyuan.github.io/where-is-the-origin/assets/media/card.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/mark.svg">
+  <script>
+    try { if (localStorage.getItem('origin-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch {}
+  </script>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<svg width="0" height="0" class="defs" aria-hidden="true">
+  <symbol id="pin" viewBox="0 0 20 26"><path fill-rule="evenodd" d="M10 0A9.600 9.600 0 0 0 .400 9.600C.400 15.900 6.200 20.700 10 26c3.800-5.300 9.600-10.100 9.600-16.400A9.600 9.600 0 0 0 10 0Zm0 5.700a3.900 3.900 0 1 1 0 7.800 3.900 3.900 0 0 1 0-7.800Z"/></symbol>
+  <symbol id="cam" viewBox="0 0 40 30"><path class="cam-side" d="M1 16 23 2v26Z"/><path class="cam-face" d="M23 2 38 7v18l-15 3Z"/><path class="cam-edge" d="M1 16 23 2l15 5v18l-15 3ZM23 2v26M1 16 38 7M1 16l37 9"/></symbol>
+</svg>
+<a class="skip" href="#idea">Skip to content</a>
+<noscript><p class="noscript">The comparisons on this page need JavaScript.</p></noscript>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top"><svg aria-hidden="true"><use href="#pin"/></svg><span>Where Is the Origin?</span></a>
+  <nav aria-label="Sections" id="links">
+    <a href="#idea">Idea</a><a href="#video">Video</a><a href="#wall">Results</a><a href="#why">Why</a><a href="#fix">Fix</a><a href="#models">Models</a><a href="#faq">FAQ</a><a href="#cite">Cite</a>
+  </nav>
+  <button class="icon" id="motion" aria-label="Pause all videos"><i data-icon="player-pause"></i></button>
+  <button class="icon" id="theme" aria-label="Switch between dark and light"><i data-icon="sun"></i></button>
+  <button class="icon only-small" id="menu" aria-label="Open the menu" aria-expanded="false"><i data-icon="menu-2"></i></button>
+</header>
+
+<main id="top">
+
+<section class="hero" id="hero" aria-label="One video world model, two cache orders, one moving origin">
+  <canvas class="hero-view" aria-hidden="true"></canvas>
+  <div class="hero-shade"></div>
+  <div class="side write"><b>Write-time</b><span data-score="W"></span></div>
+  <div class="side read"><b>Read-time</b><span data-score="R"></span></div>
+  <div class="divider" role="slider" tabindex="0" aria-label="Divider between the write-time and the read-time video" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><i data-icon="arrows-move-horizontal"></i></div>
+  <div class="hero-foot">
+    <div class="hero-text">
+      <h1>Where Is the Origin?</h1>
+      <p class="paper-title">Compressed Write-Time KV Caches Break the Gauge Invariance of Relative Camera Encodings</p>
+      <p class="claim">Move the origin 25&nbsp;m, and a compressed world model falls apart.<br> Apply the camera pose at read time, and the world holds.</p>
+      <div class="buttons">
+        <a class="button soon" aria-disabled="true"><i data-icon="file-text"></i>Paper<small>soon</small></a>
+        <a class="button soon" aria-disabled="true"><i data-icon="brand-github"></i>Code<small>soon</small></a>
+        <a class="button main" href="#video"><i data-icon="player-play"></i>Watch the video<small>4:52</small></a>
+      </div>
+      <p class="authors"><b>Kang Yang<sup>1</sup>, Yance Fang<sup>1</sup>, Deying Li<sup>1</sup>, Yongcai Wang<sup>1,2</sup></b><span><sup>1</sup>School of Information, Renmin University of China</span><span><sup>2</sup>Hebei Key Laboratory of Real-virtual Integrated Autonomous Systems</span></p>
+    </div>
+    <div class="map" id="map">
+      <p class="map-head"><b>HY-WorldPlay, 2-bit camera cache</b><span>One scene, one camera path, one seed. Scores cover the whole 17&nbsp;s clip.</span></p>
+      <svg class="map-view" role="img" aria-label="Camera path seen from above, with the world origin at the first camera or 25 m behind it"></svg>
+      <div class="switch" role="radiogroup" aria-label="Position of the world origin">
+        <span class="switch-name"><svg class="pin" aria-hidden="true"><use href="#pin"/></svg>World origin</span>
+        <button role="radio" aria-checked="true" data-shift="0">at the first camera</button>
+        <button role="radio" aria-checked="false" data-shift="25">25 m behind it</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="facts" aria-label="Key numbers">
+  <div><strong><em class="w">0.9%</em><i data-icon="arrow-right"></i><em class="r">58.1%</em></strong><p>of tested frames <a class="jump" href="#pass">pass</a> once the origin moves by 25&nbsp;m: <b class="w">write-time</b>, then <b class="r">read-time</b>. Uncompressed: 58.5%.<small>HY-WorldPlay on 50 MIND clips, 2-bit camera cache</small></p></div>
+  <div><strong>5</strong><p>world models: EchoWM, <span class="nb">HY-WorldPlay</span>, LOCI, minWM and <span class="nb">SANA-WM</span>.</p></div>
+  <div><strong>6</strong><p>kinds of compression: 2-bit and <span class="nb">4-bit</span> codes, uncalibrated FP8, pruning, QuantWM and <span class="nb">Quant VideoGen</span>.<small>2-bit codes on all five models, each other kind on one</small></p></div>
+  <div><strong>0</strong><p>training steps. Same weights, same cache size. On <span class="nb">HY-WorldPlay</span>, 3.4% more generation time than the <span class="nb">write-time</span> order.<small>Packed 2-bit camera cache, without decoding</small></p></div>
+</section>
+
+<section class="wrap idea" id="idea">
+  <h2>A world model should ignore where zero is on the map. <span>Compress its memory, and it starts to care.</span></h2>
+  <div class="cards">
+    <article>
+      <svg class="art" data-art="cancel" viewBox="0 0 320 150" aria-hidden="true"></svg>
+      <h3>The origin cancels</h3>
+      <p>Relative camera encodings let attention see only how one camera stands to another. Move the world origin, and exact arithmetic returns the same video. We call this gauge invariance.</p>
+    </article>
+    <article>
+      <svg class="art" data-art="round" viewBox="0 0 320 150" aria-hidden="true"></svg>
+      <h3>Rounding brings it back</h3>
+      <p>Most released code applies the camera pose before it caches keys and values (KV), so the cache holds world coordinates. The farther the camera is from the origin, the coarser compression rounds them.</p>
+    </article>
+    <article>
+      <svg class="art" data-art="swap" viewBox="0 0 320 150" aria-hidden="true"></svg>
+      <h3>Swap two steps</h3>
+      <p>Cache each frame in its own camera&rsquo;s coordinates, and apply the pose when attention reads it. The lossy memory never learns where the origin is.</p>
+    </article>
+  </div>
+  <details class="abstract">
+    <summary>Read the abstract<i data-icon="chevron-down"></i></summary>
+    <p>Camera-controlled video world models are built to ignore where the world origin lies: relative camera encodings cancel it inside attention, a property we call gauge invariance. We find that compressing the key-value cache breaks this invariance. Moving only the origin of these encodings leaves the video unchanged in exact arithmetic; with a compressed cache, the same move decides when the video fails. Most released code applies each frame&rsquo;s pose to camera keys and values before caching them, so the cache holds world coordinates. When attention reads the cache, the origin cancels, but the rounding error remains and grows with the distance from the origin: with the usual group layout, linearly through the keys and quadratically through the values. A lossy cache should therefore store only what is itself invariant. Our read-time transform caches keys and values in their own camera&rsquo;s coordinates and applies the pose when attention reads them, without training, at the same cache size. It removes or delays the failure on five models and under six kinds of compression. On the public benchmark MIND, with no shift, HY-WorldPlay and LOCI with a 2-bit camera cache score worse the farther their cached cameras are from the origin, and the read-time transform recovers most of the loss.</p>
+  </details>
+</section>
+
+<section class="wrap" id="video">
+  <header class="head"><h2>The paper in five minutes</h2><p>With English voice and captions.</p></header>
+  <div class="film">
+    <div class="screen">
+      <video id="explainer" controls playsinline preload="none" poster="assets/media/explainer.jpg" src="assets/media/explainer.mp4"></video>
+      <button class="start" id="start" type="button" aria-label="Play the video" hidden><i data-icon="player-play"></i></button>
+    </div>
+    <ol class="chapters" id="chapters" aria-label="Chapters"></ol>
+  </div>
+</section>
+
+<section class="wall" id="wall">
+  <header class="wrap head"><h2>Fifty public clips, one shift</h2><p>Every MIND clip that we score, generated twice by HY-WorldPlay with a 2-bit camera cache. Drag the line.</p></header>
+  <div class="wall-stage">
+    <canvas aria-label="Fifty generated clips; left of the line with the write-time cache, right of it with the read-time cache" role="img"></canvas>
+    <div class="divider" role="slider" tabindex="0" aria-label="Divider between write-time and read-time clips" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><i data-icon="arrows-move-horizontal"></i><b class="write">Write-time</b><b class="read">Read-time</b></div>
+    <div class="tip" hidden></div>
+  </div>
+  <div class="wrap wall-foot">
+    <div class="switch" role="radiogroup" aria-label="Position of the world origin">
+      <span class="switch-name"><svg class="pin" aria-hidden="true"><use href="#pin"/></svg>World origin</span>
+      <button role="radio" aria-checked="false" data-shift="0">at the first camera</button>
+      <button role="radio" aria-checked="true" data-shift="25">25 m behind it</button>
+    </div>
+    <div class="bars" aria-live="polite">
+      <p>Tested frames that pass our <a class="jump" href="#pass">quality check</a></p>
+      <div data-arm="U"><span>Uncompressed</span><i></i><b></b></div>
+      <div data-arm="W"><span>Write-time</span><i></i><b></b></div>
+      <div data-arm="R"><span>Read-time</span><i></i><b></b></div>
+      <p class="also"></p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="origins">
+  <header class="head"><h2>One street, four origins</h2><p>LOCI drives the same 37&nbsp;m with 2-bit caches. The farther the origin lies from the camera, the sooner the write-time video breaks.</p></header>
+  <div class="grid4" id="origin-grid"></div>
+  <div class="transport" id="origin-bar"></div>
+  <p class="note marks"><span><i class="bar"></i>coloured while tested frames pass</span><span><i></i>first failed frame of each write-time run</span><span>distances cover the whole path, the video starts at frame 80</span></p>
+</section>
+
+<section class="wrap" id="why">
+  <header class="head"><h2>Four levels must reach the origin</h2><p>Two bits give four levels per axis. In world coordinates they have to span the whole distance to the origin, and the features fall between them.</p></header>
+  <div class="lattice" id="lattice">
+    <div class="ruler" id="ruler"></div>
+    <div class="twin">
+      <figure class="write"><figcaption><b>Write-time</b><span>stores world coordinates</span></figcaption><div class="drawing"></div><div class="back"><div class="stack"></div><p>What the cache gives back<strong data-err="W"></strong><small>relative error of the values</small></p></div></figure>
+      <figure class="read"><figcaption><b>Read-time</b><span>stores camera coordinates</span></figcaption><div class="drawing"></div><div class="back"><div class="stack"></div><p>What the cache gives back<strong data-err="R"></strong><small>relative error of the values</small></p></div></figure>
+    </div>
+    <p class="note"><span class="key"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.4"/></svg>a feature</span><span class="key"><svg class="two" viewBox="0 0 26 12" aria-hidden="true"><rect x="1" y="1" width="10" height="10" rx="2"/><rect class="own" x="15" y="1" width="10" height="10" rx="2"/></svg>what the cache keeps of it: the nearest grid point</span><span>The grid is a drawing. The pictures are decoded from the 2-bit cache of LOCI&rsquo;s first camera layer.</span></p>
+  </div>
+  <div class="charts">
+    <figure id="chart-drive"><figcaption><b>The error follows the camera out and back</b><span>LOCI, one recorded drive, 2-bit cache, relative attention error</span></figcaption><div class="plot"></div></figure>
+    <figure id="chart-shift"><figcaption><b>It grows with the square of the distance</b><span>LOCI, one window moved away from the origin, relative attention error: <em class="w">write-time</em> at 2, 4 and 8 bits and in BF16 (grey), <em class="r">read-time</em> at 2 bits, FP32 poses</span></figcaption><div class="plot"></div></figure>
+  </div>
+</section>
+
+<section class="wrap" id="fix">
+  <header class="head"><h2>Cache first, pose later</h2><p>The read-time transform computes the same attention and moves one block.</p></header>
+  <div class="fix">
+    <div class="pipe" id="pipe">
+      <div class="switch" role="radiogroup" aria-label="Order of the two steps">
+        <button role="radio" aria-checked="true" data-order="write">Write-time</button>
+        <button role="radio" aria-checked="false" data-order="read">Read-time</button>
+      </div>
+      <svg viewBox="0 0 900 230" role="img" aria-label="Keys and values pass the camera pose before the cache at write time, and after the cache at read time"></svg>
+      <p class="pipe-note" aria-live="polite"></p>
+    </div>
+    <pre class="code" tabindex="0" aria-label="Pseudocode of the change"><code><span class="c"># a frame enters the cache</span>
+<span class="del">- cache.write(compress(to_world(k, v, pose)))</span>
+<span class="add">+ cache.write(compress(k, v), pose)</span>
+
+<span class="c"># attention reads the cache</span>
+<span>  k, v = decompress(cache.read())</span>
+<span class="add">+ k, v = to_world(k, v, cache.pose)</span>
+<span>  out  = camera_attention(q, k, v)</span></code></pre>
+  </div>
+  <div class="facts small">
+    <div><strong>64 bytes</strong><p>per cached frame, for one uncompressed 4&times;4 pose.</p></div>
+    <div><strong>4,950 <i data-icon="arrow-right"></i> 928 MiB</strong><p>camera cache of HY-WorldPlay when packed at 2 bits, with either order. Peak memory falls by 3.8&nbsp;GiB.</p></div>
+    <div><strong>+4.8 s</strong><p>on 140.9&nbsp;s of generation with the write-time order. Uncompressed: 126.1&nbsp;s (<span class="nb">HY-WorldPlay</span>, RTX 4090, without decoding).</p></div>
+  </div>
+</section>
+
+<section class="wrap" id="models">
+  <header class="head"><h2>Five models, six kinds of compression</h2><p>We move the origin and change only the order inside the cache. The videos show the first ten seconds. The bar under a video is coloured while its tested frames pass.</p></header>
+  <div class="tabs" role="tablist" aria-label="Comparison">
+    <button role="tab" aria-selected="true" data-set="models" id="tab-models" aria-controls="table-live">Five models at 2 bits</button>
+    <button role="tab" aria-selected="false" data-set="codecs" id="tab-codecs" aria-controls="table-live">Five other kinds</button>
+  </div>
+  <div class="live" id="table-live" role="tabpanel" aria-labelledby="tab-models"></div>
+</section>
+
+<section class="wrap" id="paths">
+  <header class="head"><h2>Long paths need no shift</h2><p>Here the origin stays at the first camera, as released. The camera leaves it behind on its own.</p></header>
+  <div class="live paths" id="path-live"></div>
+  <div class="mind">
+    <figure id="chart-mind"><figcaption><b>On MIND, the write-time order loses where the cameras are far</b><span>LPIPS of a <em class="w">write-time</em> or <em class="r">read-time</em> run minus that of its uncompressed run. Dots: 50 clips with the origin at the first camera (filled) and 25&nbsp;m behind it (open). Lines: means over distance bins.</span></figcaption><div class="tabs mini" role="tablist"></div><div class="plot"></div></figure>
+    <div class="mind-text">
+      <p class="big">With no shift at all, the <span class="nb">write-time</span> cache adds <em class="w">0.16</em> to the LPIPS of <span class="nb">HY-WorldPlay</span> and <em class="w">0.11</em> to that of LOCI on clips whose farthest cached camera is over 25&nbsp;m away.</p>
+      <p>LPIPS compares each frame with the recording, and lower is better. The read-time transform recovers at least three quarters of the loss. On clips that stay within 10&nbsp;m, both orders stay within 0.02 of the uncompressed run.</p>
+      <details class="table"><summary>All MIND scores<i data-icon="chevron-down"></i></summary><div id="mind-table"></div></details>
+    </div>
+  </div>
+</section>
+
+<section class="wrap faq" id="faq">
+  <h2>Questions</h2>
+  <div>
+    <details open><summary>Nobody moves the world origin in practice. Why does this matter?<i data-icon="plus"></i></summary><p>A camera leaves the origin behind by driving away from it. With no shift, 2-bit write-time caches fail 11 to 44&nbsp;m out: on simulated drives, in a game, on a MIND clip and on a real KITTI street. On the MIND benchmark, they lose quality on clips whose cached cameras reach beyond 25&nbsp;m. We shift the origin because this changes the distance and nothing else.</p></details>
+    <details><summary>What does the cache compress: camera poses, or keys and values?<i data-icon="plus"></i></summary><p>Keys and values, the memory of earlier frames. In HY-WorldPlay the camera stream alone takes 4,950&nbsp;MiB for about four seconds of video. Most released code multiplies each frame&rsquo;s pose into them before caching, which puts world coordinates into the rounded numbers. The pose itself is one 4&times;4 matrix per frame, and it stays uncompressed.</p></details>
+    <details><summary>Do recipes from language models solve it?<i data-icon="plus"></i></summary><p>The two we tested do not. They were built for RoPE, which rotates queries and keys and keeps their size. A camera pose also transforms the values, and its translation is as large as the distance to the origin. Deferring only the keys delays the failure by 16 frames on LOCI and 56 on HY-WorldPlay. A Hadamard rotation spreads world coordinates over all channels, and LOCI fails even earlier.</p></details>
+    <details><summary>Could the origin follow the camera instead?<i data-icon="plus"></i></summary><p>That does not repair the cache. Its rounding errors move along with the origin, and rounding again adds new ones. A better fixed origin only postpones the failure: at the centre of the path, LOCI with 2-bit caches still fails at frame 560.</p></details>
+    <details><summary>What remains after the fix?<i data-icon="plus"></i></summary><p>Distortion from the image stream. With a 2-bit main cache, late frames still degrade, also when the camera cache is uncompressed. Some read-time runs move the camera faster or slower than the uncompressed run. On the street above, LOCI with a 4-bit main cache and a 2-bit read-time camera cache passes every tested frame at 4.33 bits per entry.</p></details>
+    <details id="pass"><summary>When does a frame pass?<i data-icon="plus"></i></summary><p>We test frames at most half a second apart. A frame passes when its fine detail stays within a band around a reference and, where a recording exists, its DINOv2 similarity to the recording reaches 0.25. Colour noise, stripes and flat colour fail. All thresholds were fixed before the runs that they judge.</p></details>
+  </div>
+</section>
+
+<section class="close" id="cite">
+  <div class="wrap">
+    <p class="last">Where is the origin?<br><span>With the right order, the lossy memory never needs to know.</span></p>
+    <div class="bib"><header><b>BibTeX</b><button class="copy" id="copy"><i data-icon="copy"></i><span>Copy</span></button></header><pre id="bibtex">@misc{yang2026origin,
+  title  = {Where Is the Origin?
+            Compressed Write-Time KV Caches
+            Break the Gauge Invariance of
+            Relative Camera Encodings},
+  author = {Kang Yang and Yance Fang and
+            Deying Li and Yongcai Wang},
+  year   = {2026}
+}</pre></div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>The comparison videos are AI-generated: unretouched model output, scaled and cropped for the web. All runs of a comparison share one seed.</p>
+    <p>Input scenes: <a href="https://huggingface.co/datasets/CSU-JPG/MIND">MIND</a> (MIT), <a href="https://www.cvlibs.net/datasets/kitti/">KITTI</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/3.0/">CC BY-NC-SA 3.0</a>), <a href="https://github.com/carla-simulator/carla#license">CARLA</a> (CC BY) and <a href="https://unvanquished.net/">Unvanquished</a>, map Vega by Stijn Buys (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>). Images derived from them keep these licences. minWM starts from a caption.</p>
+    <p>Fonts: Geist and Geist Mono (OFL). Icons: Tabler (MIT).</p>
+  </div>
+</footer>
+
+<script src="assets/icons.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>
