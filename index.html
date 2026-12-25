@@ -19,6 +19,8 @@
     try { if (localStorage.getItem('origin-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch {}
   </script>
   <link rel="stylesheet" href="assets/style.css">
+  <link rel="preload" as="image" href="assets/media/hero.jpg" media="(min-width: 700px)" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/media/hero-s.jpg" media="(max-width: 699px)" fetchpriority="high">
 </head>
 <body>
 <svg width="0" height="0" class="defs" aria-hidden="true">

@@ -68,8 +68,14 @@ class Reel {
     Reel.all.push(this); Reel.near.observe(host); Reel.on.observe(host); (host.reels ||= []).push(this);
     repaint.add(() => { this.stale = true; }); addEventListener('resize', () => { this.stale = true; });
   }
-  load() { if (this.video.src || this.asked) return; this.first.src = 'assets/media/' + this.file.replace('.mp4', '.jpg'); if (whole) this.replace(); else this.video.src = 'assets/media/' + this.file; }
-  replace() { this.asked = true; fetched('assets/media/' + this.file).then(src => { this.video.src = src; this.sync(); }); }
+  peek() { if (this.first && !this.first.src) this.first.src = 'assets/media/' + this.file.replace('.mp4', '.jpg'); }
+  load() {
+    if (this.asked) return; this.asked = true; this.peek();
+    /* The video waits for the picture, which then has the line to itself */
+    const go = () => { if (whole) this.replace(); else { this.video.src = 'assets/media/' + this.file; this.sync(); } };
+    if (this.first.complete) go(); else ['load', 'error'].forEach(e => this.first.addEventListener(e, go, {once: true}));
+  }
+  replace() { fetched('assets/media/' + this.file).then(src => { this.video.src = src; this.sync(); }); }
   show(on) {
     this.seen = on; if (on) this.load();
     this.sync(); if (on && !this.running) { this.running = true; requestAnimationFrame(t => this.tick(t)); }
@@ -87,6 +93,8 @@ class Reel {
 }
 Reel.all = []; Reel.still = calm.matches;
 Reel.near = new IntersectionObserver(all => all.forEach(e => e.isIntersecting && e.target.reels.forEach(r => r.load())), {rootMargin: '900px 0px'});
+/* Behind the first screen, the pictures of the next two sections come early */
+addEventListener('load', () => Reel.all.slice(1, 3).forEach(r => r.peek()));
 Reel.on = new IntersectionObserver(all => all.forEach(e => e.target.reels.forEach(r => r.show(e.isIntersecting))), {rootMargin: '60px 0px'});
 
 const motion = $('#motion');
